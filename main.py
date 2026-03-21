@@ -7,6 +7,11 @@ from torch.utils.data import DataLoader, TensorDataset
 from sklearn.metrics import mean_squared_error
 import math
 
+MAX_RUL_CAP = 125
+
+def piecewise_rul(rul, max_rul=MAX_RUL_CAP):
+    return np.minimum(rul, max_rul)
+
 # =============================
 # 1. Load Dataset
 # =============================
@@ -54,8 +59,12 @@ X_test, y_test = create_sequences(X_test, y_test, window_size)
 print("Train Seq:", X_train.shape)
 
 # =============================
-# 3.1 Normalize RUL Labels
+# 3.1 Apply Piecewise RUL and Normalize
 # =============================
+
+y_train = piecewise_rul(y_train, MAX_RUL_CAP)
+y_val = piecewise_rul(y_val, MAX_RUL_CAP)
+y_test = piecewise_rul(y_test, MAX_RUL_CAP)
 
 y_scaler = MinMaxScaler()
 
@@ -102,7 +111,7 @@ class GRUModel(nn.Module):
         out = self.relu(self.fc1(out))
         return self.fc2(out)
 
-model = GRUModel(input_size=30).to(device)
+model = GRUModel(input_size=31).to(device)
 
 criterion = nn.SmoothL1Loss()
 optimizer = torch.optim.Adam(model.parameters(), lr=0.001)

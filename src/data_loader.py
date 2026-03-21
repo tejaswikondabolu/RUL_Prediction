@@ -8,29 +8,28 @@ def process_bearing_folder(folder_path):
     total_files = len(files)
     X = []
     y = []
+    bearing_max_rul = total_files - 1
 
     for i, file in enumerate(files):
         file_path = os.path.join(folder_path, file)
         data = pd.read_csv(file_path, header=None)
 
-        # Safety check
         if data.shape[1] < 2:
             continue
 
         horizontal = data.iloc[:, -2].values
         vertical = data.iloc[:, -1].values
 
-        # Extract features
         h_features = extract_features(horizontal)
         v_features = extract_features(vertical)
 
-        features = np.concatenate([h_features, v_features])
+        raw_rul = total_files - i - 1
+        normalized_rul = raw_rul / bearing_max_rul if bearing_max_rul > 0 else 0
 
-        # Compute RUL
-        rul = total_files - i - 1
+        features = np.concatenate([h_features, v_features, [normalized_rul]])
 
         X.append(features)
-        y.append(rul)
+        y.append(normalized_rul)
 
     return np.array(X), np.array(y)
 
