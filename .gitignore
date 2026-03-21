@@ -1,0 +1,20 @@
+# PyTorch models
+*.pth
+*.pt
+*.ckpt
+
+# Data
+data/
+
+# Virtual environment
+venv/
+.venv/
+
+# Python
+__pycache__/
+*.pyc
+*.pyo
+
+# IDE
+.vscode/
+.idea/
