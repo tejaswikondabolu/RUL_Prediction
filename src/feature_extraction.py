@@ -2,6 +2,7 @@ import numpy as np
 from scipy.stats import skew, kurtosis
 from scipy.fft import fft
 from scipy.signal import welch
+import pywt
 
 def extract_time_features(signal):
     mean_val = np.mean(signal)
@@ -38,7 +39,29 @@ def extract_frequency_features(signal, fs=25600):
         freq_rms
     ]
 
+def extract_wavelet_features(signal, wavelet='db4', level=3):
+    coeffs = pywt.wavedec(signal, wavelet, level=level)
+    
+    features = []
+    for i, c in enumerate(coeffs):
+        features.extend([
+            np.mean(c),
+            np.std(c),
+            np.sqrt(np.mean(c**2)),
+            np.max(np.abs(c)),
+            skew(c) if len(c) > 2 else 0,
+            kurtosis(c) if len(c) > 2 else 0,
+            np.sum(c**2),
+        ])
+    return features
+
 def extract_features(signal):
     time_features = extract_time_features(signal)
     freq_features = extract_frequency_features(signal)
     return np.array(time_features + freq_features)
+
+def extract_all_features(signal):
+    time_features = extract_time_features(signal)
+    freq_features = extract_frequency_features(signal)
+    wavelet_features = extract_wavelet_features(signal)
+    return np.array(time_features + freq_features + wavelet_features)

@@ -187,6 +187,8 @@ with torch.no_grad():
 preds = y_scaler.inverse_transform(preds)
 true_values = y_scaler.inverse_transform(y_test)
 
-rmse = math.sqrt(mean_squared_error(true_values, preds))
+rmse_normalized = math.sqrt(mean_squared_error(true_values, preds))
+rmse_actual = rmse_normalized * MAX_RUL_CAP
 
-print("Test RMSE:", rmse)
+print(f"Test RMSE (normalized): {rmse_normalized:.6f}")
+print(f"Test RMSE (actual RUL cycles): {rmse_actual:.2f}")
